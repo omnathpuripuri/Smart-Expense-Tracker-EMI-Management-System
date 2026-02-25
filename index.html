@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Expense - Tracker</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fa;
+      /* --- UPDATED: BACKGROUND IMAGE FOR ATTRACTION AND FIXED POSITIONING --- */
+      background-image: url('https://images.unsplash.com/photo-1551033162-d9c158557b7f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NTQzMjB8MHwxfHNlYXJjaHw1fHxhY2NvdW50aW5nfGVufDB8fHx8MTcwMTI4MzY4NXww&ixlib=rb-4.0.3&q=80&w=1200'); /* Changed to a more relevant image URL */
+      background-size: cover;
+      background-position: center; /* Center the image */
+      background-attachment: fixed; /* Keep background fixed while content scrolls */
+      background-blend-mode: overlay;
+      background-color: rgba(244, 247, 250, 0.7); /* Light overlay to make text readable */
+    }
+
+    /* Navbar (same as tracker2) */
+    .navbar {
+      background: #2c3e50;
+      padding: 10px 20px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      /* --- FIXED: NAVBAR STICKY POSITIONING --- */
+      position: sticky;
+      top: 0;
+      z-index: 100; /* Ensure navbar stays on top of other content */
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* Optional: add a subtle shadow */
+    }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .profile img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid white;
+      object-fit: cover;
+    }
+    .profile .name {
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .nav-links a {
+      color: white;
+      margin: 0 12px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .nav-links a:hover { color: #4CAF50; }
+    .logout {
+      padding: 6px 12px;
+      background: #e74c3c;
+      border-radius: 6px;
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+    }
+    .logout:hover { background: #c0392b; }
+
+    /* Form container */
+    .container {
+      max-width: 1000px; /* Increased max width to accommodate quick slots */
+      margin: 40px auto;
+      background: rgba(255, 255, 255, 0.95); /* Slightly transparent white background */
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    h2 { margin-bottom: 20px; color: #333; text-align: center; }
+
+    /* --- NEW: Flexbox for Quick Slot and Form --- */
+    .form-area {
+        display: flex;
+        gap: 30px;
+        margin-top: 20px;
+        flex-wrap: wrap; /* Allow wrapping on smaller screens */
+    }
+
+    /* --- NEW: Quick Slot Styles --- */
+    .quick-slots {
+        flex: 0 0 300px; /* Fixed width for the quick slots column */
+        background: #ecf0f1;
+        padding: 15px;
+        border-radius: 8px;
+        height: fit-content;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .quick-slots h3 {
+        margin-top: 0;
+        color: #2c3e50;
+        border-bottom: 2px solid #bdc3c7;
+        padding-bottom: 10px;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+    .quick-slots button {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+        background: #34495e;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .quick-slots button:hover {
+        background: #4CAF50;
+    }
+    
+    /* Manual/Upload Form Styles */
+    .manual-form {
+        flex: 1; /* Takes up remaining space */
+        padding-left: 20px;
+        border-left: 1px solid #ccc;
+        min-width: 350px; /* Ensure form doesn't get too narrow */
+    }
+
+    form label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+    form input, form select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box; /* Crucial for width: 100% to work with padding */
+    }
+    form button {
+      width: 100%;
+      padding: 12px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    form button:hover { background: #45a049; }
+
+    /* Recent expenses */
+    .recent {
+      margin-top: 30px;
+    }
+    .recent h3 { margin-bottom: 15px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    th { background: #f0f0f0; }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .form-area {
+            flex-direction: column; /* Stack quick slots and form vertically */
+        }
+        .quick-slots, .manual-form {
+            flex: 1 1 100%; /* Take full width */
+            border-left: none; /* Remove border when stacked */
+            padding-left: 0;
+            margin-bottom: 20px;
+        }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="profile">
+      <img src="https://via.placeholder.com/50" alt="Profile Picture">
+      <div class="name" id="username">User</div>
+    </div>
+    <div class="nav-links">
+      <a href="tracker2.html">Home</a>
+      <a href="tracker3.html">Add Expense</a>
+      <a href="tracker4.html">EMI</a>
+      <a href="#">Accounts</a>
+      <a href="/logout" class="logout">Logout</a>
+    </div>
+  </div>
+   <h1 style="color: #333;">💰 Monthly Finance Dashboard</h1>
+
+    <button id="endMonthBtn"
+        style="background-color: #4CAF50; color: white; border: none;
+        padding: 12px 25px; border-radius: 8px; cursor: pointer;
+        font-size: 16px; margin-top: 20px;">
+        End Month & Generate Slip
+    </button>
+
+    <div id="loader" style="display: none; margin-top: 15px; color: #555;">⏳ Generating slip, please wait...</div>
+    <p id="msg" style="margin-top: 15px; font-weight: bold; color: #222;"></p>
+
+    <script>
+        document.getElementById("endMonthBtn").addEventListener("click", async () => {
+            if (!confirm("Are you sure you want to end this month?")) return;
+
+            document.getElementById("loader").style.display = "block";
+            document.getElementById("msg").innerText = "";
+
+            try {
+                const response = await fetch("/end-month", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" }
+                });
+
+                const data = await response.json();
+                document.getElementById("loader").style.display = "none";
+                document.getElementById("msg").innerText = data.message;
+
+                if (response.ok) {
+                    alert("✅ Slip created! Downloading now...");
+                    const today = new Date();
+                    const month = today.getMonth() + 1;
+                    const year = today.getFullYear();
+                    window.location.href = `/download-slip/${month}/${year}`;
+                } else {
+                    alert("❌ " + data.message);
+                }
+            } catch (err) {
+                document.getElementById("loader").style.display = "none";
+                document.getElementById("msg").innerText = "⚠️ Error generating slip!";
+            }
+        });
+    </script>
+
+  <div class="container">
+    <h2>Add New Expense</h2>
+
+    <div class="form-area">
+        <div class="quick-slots">
+            <h3>Quick Actions</h3>
+            <button onclick="prefillExpense('Car/Fuel', 'TRANSPORT')">🚗 Car/Fuel</button>
+            <button onclick="prefillExpense('Groceries', 'FOOD')">🛒 Groceries</button>
+            <button onclick="prefillExpense('Rent', 'RENT')">🏠 Rent Payment</button>
+            <button onclick="prefillExpense('Uber Ride', 'TRANSPORT')">🚕 Ride Share</button>
+            <button onclick="prefillExpense('Online Shopping', 'SHOPPING')">🛍️ Shopping</button>
+            <button onclick="prefillExpense('Dinner', 'FOOD')">🍽️ Dining Out</button>
+            <button onclick="prefillExpense('Bill Payment', 'BILLS')">🧾 Bills</button>
+            <p style="font-size: 12px; text-align: center; margin-top: 20px; color: #7f8c8d;">Click to pre-fill Description and Category.</p>
+        </div>
+
+        <div class="manual-form">
+            <h3>Upload Receipt</h3>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <input type="file" name="bill" accept="image/*" required>
+                <button type="submit">Upload Bill</button>
+            </form>
+            
+            <hr style="margin: 20px 0; border-top: 1px solid #ccc;">
+
+            <h3>Manual Entry</h3>
+            <form id="expenseForm">
+                <label for="date">Date:</label>
+                <input type="date" id="date" name="date" required>
+
+                <label for="description">Description:</label>
+                <input type="text" id="description" name="description" placeholder="e.g. Grocery, Movie" required>
+
+                <label for="category">Category (Optional - Auto-Categorized if blank):</label>
+                <select id="category" name="category">
+                    <option value="Uncategorized">Select category (Optional)</option>
+                    <option value="FOOD">Food</option>
+                    <option value="TRANSPORT">Transport</option>
+                    <option value="SHOPPING">Shopping</option>
+                    <option value="CLOTHING">Clothing</option>
+                    <option value="ELECTRONICS">Electronics</option>
+                    <option value="BILLS">Bills</option>
+                    <option value="RENT">Rent</option>
+                    <option value="UTILITIES">Utilities</option>
+                    <option value="ENTERTAINMENT">Entertainment</option>
+                    <option value="HEALTH">Health</option>
+                    <option value="EDUCATION">Education</option>
+                    <option value="INSURANCE">Insurance</option>
+                    <option value="GIFTS">Gifts</option>
+                    <option value="SUBSCRIPTIONS">Subscriptions</option>
+                    <option value="WITHDRAWAL">Cash Withdrawal</option>
+                    <option value="OTHER">Other</option>
+                </select>
+
+                <label for="amount">Amount:</label>
+                <input type="number" id="amount" name="amount" required>
+
+                <button type="submit">➕ Add Expense</button>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="recent">
+      <h3>Recent Expenses</h3>
+      <table id="recentTable">
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Amount</th>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // --- NEW: Quick Slot Functionality ---
+    function prefillExpense(description, category) {
+        document.getElementById("description").value = description;
+        document.getElementById("category").value = category;
+        document.getElementById("amount").focus(); // Focus on amount for quick entry
+    }
+
+    // Pre-fill today's date
+    document.getElementById("date").valueAsDate = new Date();
+
+    // Submit upload form (kept same)
+    document.getElementById("uploadForm").onsubmit = async function(e) {
+        e.preventDefault();
+        let formData = new FormData(this);
+        try {
+            let res = await fetch("/upload-bill", { method: "POST", body: formData });
+            let data = await res.json();
+            if (data.error) {
+                alert("❌ " + data.error);
+                console.error(data.error);
+            } else {
+                alert(`✅ Bill uploaded! ${data.items.length} item(s) added for a total of ₹${data.total_amount.toFixed(2)}.`);
+                loadUser(); // Refresh recent expenses after upload
+            }
+        } catch (err) {
+            console.error("Upload failed:", err);
+            alert("Something went wrong. Check console for details.");
+        }
+    };
+
+    // Submit expense form (kept same)
+   document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const data = {
+        date: formData.get("date"),
+        description: formData.get("description"),
+        // Send the selected category, which defaults to "Uncategorized" if left blank
+        category: formData.get("category") || "Uncategorized", 
+        amount: Number(formData.get("amount"))
+    };
+
+    const res = await fetch("/add-expense", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include"
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+        // Use the category returned by the backend, which is the final smart category
+        alert(`✅ Expense added! Category: ${json.category}`);
+        
+        // Add to recent table
+        const table = document.getElementById("recentTable");
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${data.date}</td>
+            <td>${data.description}</td>
+            <td>${json.category}</td> <td>${-Math.abs(data.amount).toFixed(2)}</td>
+        `;
+        // Use insertBefore to prepend the new row correctly
+        table.insertBefore(row, table.children[1]); 
+
+        e.target.reset();
+        document.getElementById("date").valueAsDate = new Date();
+        loadUser(); // Refresh dashboard data if needed
+    } else {
+        alert("❌ " + (json.error || "Failed to add expense"));
+    }
+});
+    // Fetch user data (for name + recent expenses)
+async function loadUser() {
+  const res = await fetch("/user-data");
+  if (!res.ok) return;
+  const data = await res.json();
+  document.getElementById("username").textContent = data.name;
+
+  // Clear existing rows
+  const table = document.getElementById("recentTable");
+  while (table.rows.length > 1) {
+    table.deleteRow(1);
+  }
+
+  // Today's date in YYYY-MM-DD format
+  const today = new Date().toISOString().split("T")[0];
+
+  // Recent expenses → only today's transactions
+  data.transactions
+    .filter(tx => tx.date === today && tx.amount < 0) // Only today's expenses
+    .reverse() // newest first
+    .forEach(tx => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${tx.date}</td>
+        <td>${tx.description}</td>
+        <td>${tx.category}</td>
+        <td>${tx.amount.toFixed(2)}</td>
+      `;
+      table.appendChild(row);
+    });
+}
+loadUser();
+  </script>
+</body>
+</html>
